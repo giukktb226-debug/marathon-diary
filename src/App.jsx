@@ -1,6 +1,25 @@
 import React, { useState, useEffect } from 'react';
+import { initializeApp } from 'firebase/app';
+import { getFirestore, doc, onSnapshot, setDoc } from 'firebase/firestore';
 
-// --- 아이콘들 ---
+// =========================================================================
+// 🚨 여기에 아까 복사해둔 본인의 firebaseConfig를 덮어쓰세요! 🚨
+// =========================================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyBWJ1xS7spDnZkpKZ-6HoI2f9g1TpidxKk",
+  authDomain: "marathon-diary.firebaseapp.com",
+  projectId: "marathon-diary",
+  storageBucket: "marathon-diary.firebasestorage.app",
+  messagingSenderId: "152474023952",
+  appId: "1:152474023952:web:22fa6379bd6e927a87f295"
+};
+
+// 파이어베이스 초기화
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+// =========================================================================
+
+// --- 아이콘들 (동일) ---
 const Trophy = ({ size = 24, className = "" }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>);
 const ChevronLeft = ({ size = 24, className = "" }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m15 18-6-6 6-6"/></svg>);
 const ChevronRight = ({ size = 24, className = "" }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m9 18 6-6-6-6"/></svg>);
@@ -37,43 +56,54 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('progress');
 
   useEffect(() => {
-    // 데이터 안전하게 불러오기
-    try {
-      const savedRecords = localStorage.getItem('marathonRecords');
-      if (savedRecords) {
-        const parsed = JSON.parse(savedRecords);
-        if (typeof parsed === 'object' && parsed !== null) {
-          setRecords(parsed);
-        }
-      }
-    } catch (error) {
-      console.error("데이터를 불러오는 중 에러가 발생했습니다:", error);
-      setRecords({}); 
+    // 1. Tailwind CSS 세팅
+    if (!document.getElementById('tailwind-cdn')) {
+      const script = document.createElement('script');
+      script.id = 'tailwind-cdn';
+      script.src = "https://cdn.tailwindcss.com";
+      document.head.appendChild(script);
     }
 
-    // D-Day 계산
+    // 2. 파이어베이스 실시간 데이터 연동 (기존 localStorage 대체)
+    const unsub = onSnapshot(doc(db, 'marathon', 'records'), (docSnap) => {
+      if (docSnap.exists()) {
+        setRecords(docSnap.data()); // 클라우드 데이터 가져오기
+      } else {
+        setRecords({});
+      }
+    }, (error) => {
+      console.error("실시간 연동 에러:", error);
+    });
+
+    // 3. D-Day 계산
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const diffTime = TARGET_DATE.getTime() - today.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     setDDay(diffDays);
+
+    return () => unsub(); // 컴포넌트 언마운트 시 구독 해제
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem('marathonRecords', JSON.stringify(records));
-  }, [records]);
+  const toggleRecord = async (dateStr, person) => {
+    const currentDay = records[dateStr] || { dad: false, son: false };
+    const newRecords = {
+      ...records,
+      [dateStr]: {
+        ...currentDay,
+        [person]: !currentDay[person],
+      },
+    };
+    
+    // 화면에 먼저 반영되도록 즉시 업데이트
+    setRecords(newRecords);
 
-  const toggleRecord = (dateStr, person) => {
-    setRecords((prev) => {
-      const currentDay = prev[dateStr] || { dad: false, son: false };
-      return {
-        ...prev,
-        [dateStr]: {
-          ...currentDay,
-          [person]: !currentDay[person],
-        },
-      };
-    });
+    // 파이어베이스 클라우드에 저장
+    try {
+      await setDoc(doc(db, 'marathon', 'records'), newRecords);
+    } catch (e) {
+      console.error("데이터 저장 실패:", e);
+    }
   };
 
   const getDaysInMonth = (year, month) => {
