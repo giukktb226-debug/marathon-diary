@@ -19,14 +19,13 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 // =========================================================================
 
-// --- 아이콘들 (동일) ---
+// --- 아이콘들 ---
 const Trophy = ({ size = 24, className = "" }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>);
 const ChevronLeft = ({ size = 24, className = "" }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m15 18-6-6 6-6"/></svg>);
 const ChevronRight = ({ size = 24, className = "" }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m9 18 6-6-6-6"/></svg>);
 const Flame = ({ size = 24, className = "" }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>);
 const Activity = ({ size = 24, className = "" }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>);
 const Footprints = ({ size = 24, className = "" }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>);
-const Check = ({ size = 24, className = "", strokeWidth = 3 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M20 6 9 17l-5-5"/></svg>);
 const BarChart3 = ({ size = 24, className = "" }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>);
 // ----------------------------------------------------
 
@@ -64,10 +63,10 @@ export default function App() {
       document.head.appendChild(script);
     }
 
-    // 2. 파이어베이스 실시간 데이터 연동 (기존 localStorage 대체)
+    // 2. 파이어베이스 실시간 데이터 연동
     const unsub = onSnapshot(doc(db, 'marathon', 'records'), (docSnap) => {
       if (docSnap.exists()) {
-        setRecords(docSnap.data()); // 클라우드 데이터 가져오기
+        setRecords(docSnap.data()); 
       } else {
         setRecords({});
       }
@@ -82,7 +81,7 @@ export default function App() {
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     setDDay(diffDays);
 
-    return () => unsub(); // 컴포넌트 언마운트 시 구독 해제
+    return () => unsub(); 
   }, []);
 
   const toggleRecord = async (dateStr, person) => {
@@ -95,10 +94,10 @@ export default function App() {
       },
     };
     
-    // 화면에 먼저 반영되도록 즉시 업데이트
+    // 화면 즉시 업데이트
     setRecords(newRecords);
 
-    // 파이어베이스 클라우드에 저장
+    // 파이어베이스 클라우드 저장
     try {
       await setDoc(doc(db, 'marathon', 'records'), newRecords);
     } catch (e) {
@@ -234,11 +233,14 @@ export default function App() {
             </div>
           </div>
 
-          <div className="px-4">
-            <div className="grid grid-cols-7 mb-2">
+          <div className="px-3">
+            {/* 요일 헤더 */}
+            <div className="grid grid-cols-7 mb-2 gap-1.5">
               {DAYS_OF_WEEK.map((day, idx) => (<div key={day} className={`text-center text-xs font-bold ${idx >= 5 ? 'text-red-400' : 'text-gray-400'}`}>{day}</div>))}
             </div>
-            <div className="grid grid-cols-7 gap-y-4 gap-x-1">
+            
+            {/* 달력 날짜 블록들 */}
+            <div className="grid grid-cols-7 gap-y-2 gap-x-1.5">
               {days.map((day, index) => {
                 if (!day) return <div key={`empty-${index}`} />;
                 const dateStr = `${YEAR}-${String(currentMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -249,29 +251,56 @@ export default function App() {
                 const isRedDay = isWeekend || holidayName;
 
                 return (
-                  <div key={dateStr} className={`flex flex-col items-center justify-start py-1.5 rounded-2xl transition-colors ${isTargetDate ? 'bg-orange-100 ring-2 ring-orange-400 ring-inset shadow-sm' : 'hover:bg-gray-50'}`}>
-                    <div className={`text-sm font-bold mb-1 ${isTargetDate ? 'text-orange-600' : (isRedDay ? 'text-red-500' : 'text-gray-700')}`}>{day}</div>
-                    {holidayName && (<div className="text-[9px] text-red-500 mb-1 line-clamp-1 break-keep text-center leading-tight font-medium px-0.5">{holidayName}</div>)}
-                    <div className={`mb-2 flex items-center justify-center ${holidayName ? 'h-3 mt-[-4px]' : 'h-4'}`}>
-                      {isTargetDate ? (<Trophy size={14} className="text-orange-500 drop-shadow-sm" />) : isRedDay ? (<Footprints size={12} className="text-gray-400" />) : (<Activity size={12} className="text-gray-300" />)}
+                  <div key={dateStr} className={`flex flex-col items-center justify-start p-1.5 rounded-xl border shadow-sm transition-colors ${isTargetDate ? 'bg-orange-50 border-orange-400 ring-1 ring-orange-400' : isRedDay ? 'bg-red-50/20 border-red-100' : 'bg-white border-gray-200 hover:border-gray-300'}`}>
+                    
+                    {/* 날짜 및 휴일 텍스트 */}
+                    <div className="flex flex-col items-center w-full mb-1">
+                      <span className={`text-sm font-bold ${isTargetDate ? 'text-orange-600' : isRedDay ? 'text-red-500' : 'text-gray-700'}`}>{day}</span>
+                      {holidayName ? (
+                        <span className="text-[9px] text-red-500 leading-tight font-medium truncate w-full text-center mt-0.5">{holidayName}</span>
+                      ) : (
+                        <span className="h-[13.5px] mt-0.5"></span> // 줄 맞춤용 빈 공간
+                      )}
                     </div>
-                    <div className="flex gap-1.5">
-                      <button onClick={() => toggleRecord(dateStr, 'dad')} className={`w-[22px] h-[22px] rounded-full flex items-center justify-center border transition-all ${record.dad ? 'bg-[#fc4c02] border-[#fc4c02] text-white shadow-md transform scale-105' : 'border-gray-300 bg-white text-transparent hover:border-gray-400'}`} title="아빠 체크"><Check size={12} strokeWidth={3} /></button>
-                      <button onClick={() => toggleRecord(dateStr, 'son')} className={`w-[22px] h-[22px] rounded-full flex items-center justify-center border transition-all ${record.son ? 'bg-blue-500 border-blue-500 text-white shadow-md transform scale-105' : 'border-gray-300 bg-white text-transparent hover:border-gray-400'}`} title="아들 체크"><Check size={12} strokeWidth={3} /></button>
+                    
+                    {/* 아빠, 아들 체크 버튼 (구별 명확하게 변경) */}
+                    <div className="flex flex-col w-full gap-1 mt-auto">
+                      <button 
+                        onClick={() => toggleRecord(dateStr, 'dad')} 
+                        className={`flex items-center justify-center w-full py-[3px] border text-[11px] font-bold transition-all shadow-sm ${record.dad ? 'bg-[#fc4c02] text-white border-[#fc4c02] rounded-md transform scale-105' : 'bg-gray-50 text-gray-400 border-gray-200 rounded-md hover:bg-gray-100'}`}
+                        title="아빠 체크"
+                      >
+                        아빠
+                      </button>
+                      <button 
+                        onClick={() => toggleRecord(dateStr, 'son')} 
+                        className={`flex items-center justify-center w-full py-[3px] border text-[11px] font-bold transition-all shadow-sm ${record.son ? 'bg-blue-500 text-white border-blue-500 rounded-full transform scale-105' : 'bg-gray-50 text-gray-400 border-gray-200 rounded-full hover:bg-gray-100'}`}
+                        title="아들 체크"
+                      >
+                        아들
+                      </button>
                     </div>
+
                   </div>
                 );
               })}
             </div>
           </div>
 
+          {/* 이용 안내 레전드 업데이트 */}
           <div className="mx-4 mt-8 bg-gray-50 rounded-2xl p-4 border border-gray-100 shadow-sm">
             <h3 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2"><Flame size={16} className="text-[#fc4c02]" /> 이용 안내</h3>
             <ul className="text-xs text-gray-600 space-y-3">
               <li className="flex items-start gap-2"><Activity size={14} className="text-gray-400 mt-0.5" /> <div><strong className="text-gray-800">평일:</strong> <p className="mt-1 text-gray-500">👨 아빠: 러닝, 스트레칭</p><p className="mt-0.5 text-gray-500">👦 아들: 유도, 스트레칭</p></div></li>
               <li className="flex items-center gap-2"><Footprints size={14} className="text-gray-400" /><span><strong className="text-gray-800">주말 및 공휴일:</strong> 실전 러닝 (공원, 트랙)</span></li>
-              <li className="flex items-center gap-2 mt-3 pt-3 border-t border-gray-200"><div className="w-4 h-4 rounded-full bg-[#fc4c02] shadow-sm"></div><span><strong className="text-gray-800">주황색 버튼:</strong> 아빠 완료!</span></li>
-              <li className="flex items-center gap-2"><div className="w-4 h-4 rounded-full bg-blue-500 shadow-sm"></div><span><strong className="text-gray-800">파란색 버튼:</strong> 아들 완료!</span></li>
+              <li className="flex items-center gap-2 mt-3 pt-3 border-t border-gray-200">
+                <div className="px-2 py-0.5 rounded-md bg-[#fc4c02] text-white font-bold text-[10px]">아빠</div>
+                <span><strong className="text-gray-800">주황색 네모:</strong> 아빠 완료!</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <div className="px-2 py-0.5 rounded-full bg-blue-500 text-white font-bold text-[10px]">아들</div>
+                <span><strong className="text-gray-800">파란색 둥근 테두리:</strong> 아들 완료!</span>
+              </li>
             </ul>
           </div>
         </div>
